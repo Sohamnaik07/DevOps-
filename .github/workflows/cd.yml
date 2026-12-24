@@ -1,1 +1,52 @@
 
+name: CD
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+jobs:
+  deploy:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v6
+
+      - name: Copy Kubernetes Manifests
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          source: "k8s/*"
+          target: "/home/ubuntu/project"
+
+      - name: Deploy To Kubernetes
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            set -e
+            cd /home/ubuntu/project/k8s
+
+            echo "===== Applying Files ====="
+            kubectl apply -f deployment.yml
+            kubectl apply -f service.yml
+
+            echo "===== Updating Image ====="
+            kubectl set image deployment/demo-app demo-app=${{ secrets.DOCKER_USERNAME }}/demo-app:${{ github.event.workflow_run.run_number }}
+            kubectl rollout status deployment/demo-app --timeout=180s
+
+            echo "===== Opening Port 8080 ====="
+            pkill -f "^kubectl port-forward" || true
+            nohup kubectl port-forward service/demo-app-service 8080:3000 --address 0.0.0.0 > /tmp/port-forward.log 2>&1 &
+            sleep 5
+
+            echo "===== Verification ====="
+            kubectl get deployments,pods,svc
+            echo "App URL: http://${{ secrets.EC2_HOST }}:8080"
