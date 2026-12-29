@@ -39,7 +39,7 @@ jobs:
             kubectl apply -f service.yml
 
             echo "===== Updating Image ====="
-            kubectl set image deployment/demo-app demo-app=${{ secrets.DOCKER_USERNAME }}/demo-app:${{ github.event.workflow_run.run_number }}
+                        kubectl set image deployment/demo-app demo-app=stranger00/demo-app:${{ github.event.workflow_run.run_number }}
             kubectl rollout status deployment/demo-app --timeout=180s
 
             echo "===== Opening Port 8080 ====="
