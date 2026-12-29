@@ -9,10 +9,10 @@ app.get('/', (req, res) => {
         <title>DevOps Project</title>
         <style>
           body { margin: 0; height: 100vh; display: flex; justify-content: center; align-items: center;
-                 font-family: Arial, sans-serif; background: #0f172a; color: white; text-align: center; }
-          .card { background: #1e293b; padding: 40px 60px; border-radius: 16px; }
+                 font-family: Arial, sans-serif; background: #ef7c2b; color: white; text-align: center; }
+          .card { background: #15e57a; padding: 40px 60px; border-radius: 16px; }
           h1 { color: #38bdf8; }
-          .badge { background: #22c55e; color: #052e16; padding: 8px 16px; border-radius: 20px; }
+          .badge { background: #22c55e; color: #f2ecec; padding: 8px 16px; border-radius: 20px; }
         </style>
       </head>
       <body>
